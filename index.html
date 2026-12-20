@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>マクロ 第2回小テスト 練習</title>
+<style>
+:root { --bg:#f5f5f7; --surface:#fff; --fg:#1d1d1f; --muted:#6e6e73; --line:#e3e3e8; --accent:#b45f00; --accent-soft:#fff1de; --ok:#1a7f37; --ok-soft:#e3f5e8; --bad:#c62828; --bad-soft:#fde8e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#000; --surface:#1c1c1e; --fg:#f5f5f7; --muted:#98989f; --line:#2c2c2e; --accent:#ffb340; --accent-soft:#33260f; --ok:#30d158; --ok-soft:#0f2a17; --bad:#ff6b5e; --bad-soft:#3a1412; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; -webkit-text-size-adjust:100%; }
+header { position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--bg) 85%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0; }
+.wrap { max-width:720px; margin:0 auto; }
+h1 { font-size:1.15rem; margin:0; }
+.sub { color:var(--muted); font-size:.78rem; margin:2px 0 10px; }
+.score { float:right; font-size:.8rem; color:var(--muted); text-align:right; }
+.score b { color:var(--accent); font-size:1.05rem; }
+nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none; }
+nav::-webkit-scrollbar { display:none; }
+nav button { flex:none; font:inherit; font-size:.85rem; font-weight:700; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px; padding:7px 14px; cursor:pointer; }
+nav button[aria-selected=true] { background:var(--accent); border-color:var(--accent); color:#fff; }
+@media (prefers-color-scheme: dark) { nav button[aria-selected=true] { color:#000; } }
+main { padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 40px); }
+section[hidden] { display:none; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin:12px 0; }
+.card[hidden] { display:none; }
+.card h3 { margin:0 0 6px; font-size:1rem; }
+.tag { display:inline-block; font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:6px; background:var(--accent-soft); color:var(--accent); margin-right:6px; vertical-align:middle; }
+.q { font-weight:600; }
+.reveal { margin-top:10px; font:inherit; font-size:.85rem; font-weight:700; color:var(--accent); background:var(--accent-soft); border:0; border-radius:10px; padding:9px 14px; cursor:pointer; }
+.ans { margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--bg); border-left:4px solid var(--accent); }
+.ans[hidden] { display:none; }
+.ans b.big { font-size:1.1rem; color:var(--accent); }
+.mark { display:flex; gap:8px; margin-top:10px; }
+.mark button { flex:1; font:inherit; font-weight:700; font-size:.85rem; border-radius:10px; padding:9px; cursor:pointer; border:1.5px solid var(--line); background:var(--surface); color:var(--fg); }
+.mark .y.on { background:var(--ok-soft); border-color:var(--ok); color:var(--ok); }
+.mark .n.on { background:var(--bad-soft); border-color:var(--bad); color:var(--bad); }
+.tf { display:flex; gap:8px; margin-top:10px; }
+.tf button { flex:1; font:inherit; font-size:1.2rem; font-weight:800; border-radius:12px; padding:8px; cursor:pointer; border:1.5px solid var(--line); background:var(--surface); color:var(--fg); }
+.tf button.right { background:var(--ok-soft); border-color:var(--ok); color:var(--ok); }
+.tf button.wrong { background:var(--bad-soft); border-color:var(--bad); color:var(--bad); }
+.inrow { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:8px; }
+.inrow label { font-size:.85rem; min-width:0; }
+.inrow input { width:110px; flex:none; font:inherit; font-size:1rem; padding:8px 10px; border-radius:10px; border:1.5px solid var(--line); background:var(--bg); color:var(--fg); }
+.inrow input.right { border-color:var(--ok); background:var(--ok-soft); }
+.inrow input.wrong { border-color:var(--bad); background:var(--bad-soft); }
+.check { font:inherit; font-weight:700; font-size:.85rem; border:0; border-radius:10px; padding:9px 14px; background:var(--fg); color:var(--bg); cursor:pointer; margin-top:10px; margin-right:6px; }
+.formula { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:.9rem; background:var(--bg); border-radius:8px; padding:1px 6px; }
+ul.sum { padding-left:1.2em; margin:6px 0; } ul.sum li { margin:4px 0; }
+.tools { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 2px; }
+.tools button { font:inherit; font-size:.8rem; border:1px solid var(--line); background:var(--surface); color:var(--fg); border-radius:999px; padding:6px 12px; cursor:pointer; }
+.tools button.on { border-color:var(--accent); color:var(--accent); }
+.note { font-size:.78rem; color:var(--muted); }
+.warn { font-size:.82rem; background:var(--accent-soft); border-radius:10px; padding:10px 12px; margin:10px 0; }
+.stephead { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.num { width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; font-size:.85rem; display:grid; place-items:center; flex:none; }
+@media (prefers-color-scheme: dark) { .num { color:#000; } }
+.stars { letter-spacing:1px; font-size:.95rem; } .stars.s3 { color:#e5484d; } .stars.s2 { color:var(--accent); } .stars.s1 { color:var(--muted); }
+.min { margin-left:auto; font-size:.78rem; color:var(--muted); }
+.bar { height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:10px; } .bar i { display:block; height:100%; background:var(--ok); transition:width .3s; }
+.step.fin { opacity:.6; } .step.fin .num { background:var(--ok); }
+.steps { margin:6px 0 0; padding-left:1.2em; } .steps li { margin:2px 0; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="score" id="score"></div>
+  <h1>マクロ 第2回小テスト 練習</h1>
+  <div class="sub">12/21(月)・自分の演習クラスの教室・40分・筆記・持込不可｜範囲: 第1回の範囲＋講義 Unit 7〜13（13 は数値例だけ）</div>
+  <nav role="tablist">
+    <button data-t="plan" aria-selected="true">順番</button>
+    <button data-t="sum" aria-selected="false">まとめ</button>
+    <button data-t="calc" aria-selected="false">計算</button>
+    <button data-t="word" aria-selected="false">空欄</button>
+    <button data-t="tf" aria-selected="false">○×</button>
+    <button data-t="rev" aria-selected="false">第1回の復習</button>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<section id="t-plan">
+  <div class="warn">上から順にやればOK（合計 約2時間半）。★の数＝出そうな度合い（Claude の見立て）。時間がなければ <b>★★★ の4つだけ</b>でも、計算問題の大部分をカバーできます。</div>
+  <div id="planList"></div>
+  <p class="note">重要度の決め方: 形式(3)「講義の実習・演習の類題（計算）」と(4)「応用」は計算なので、演習で解いた計算（第8・9・11・12・13回）を高くしました。Unit 13 は「基本的な数値例のみ」と明記されているので、IS-LM の連立方程式は必ず出ると見ています。採点の配分は公表されていないので、あくまで目安です。</p>
+</section>
+
+<section id="t-sum" hidden>
+  <div class="warn">出題は4種類: (1)正誤 (2)空欄に語句 (3)講義の実習・演習の類題（計算）(4)応用。スマホ・時計はかばんの中へ（外にあると不正扱い）。<b>筆記用具を忘れずに。</b></div>
+  <div class="card"><h3>これだけは覚える式</h3>
+    <ul class="sum">
+      <li>均衡GDP: <span class="formula">Y* = (C0 + I + G − c·T) / (1 − c)</span></li>
+      <li>投資乗数・政府支出乗数: <span class="formula">1 / (1 − c)</span>（c＝限界消費性向）</li>
+      <li>定額税の乗数: <span class="formula">−c / (1 − c)</span>（増税は GDP を減らす）</li>
+      <li>均衡予算乗数（G を同額の増税でまかなう）: <span class="formula">1</span></li>
+      <li>定率税 t のときの乗数: <span class="formula">1 / (1 − c(1 − t))</span>（小さくなる）</li>
+      <li>平均消費性向 <span class="formula">APC = C / Yd</span>、限界消費性向 <span class="formula">MPC = ΔC / ΔYd</span>（0 と 1 のあいだ）</li>
+      <li>デフレギャップ＝<span class="formula">Yf − (Yf のときの総需要)</span>。<span class="formula">Yf − Y* = ギャップ × 乗数</span></li>
+      <li>実質利子率 ≒ <span class="formula">名目利子率 − インフレ率</span></li>
+      <li>貨幣乗数: <span class="formula">m = (cu + 1) / (cu + γ)</span>、<span class="formula">M = m × H</span>（H＝マネタリーベース＝現金＋準備預金）</li>
+      <li>IS-LM: IS の式と LM の式を<b>連立方程式</b>で解く → Y* と r*</li>
+    </ul>
+  </div>
+  <div class="card"><h3>グラフの向き</h3>
+    <ul class="sum">
+      <li><b>IS曲線</b>（財市場の均衡）: <b>右下がり</b>。G↑・減税 → <b>右へ</b>シフト</li>
+      <li><b>LM曲線</b>（貨幣市場の均衡）: <b>右上がり</b>。M↑ → <b>右へ</b>シフト</li>
+      <li><b>流動性の罠</b>: LM が<b>水平</b>な部分。M を増やしてもシフトしない</li>
+      <li>投資は<b>実質利子率の減少関数</b>（r↑ → I↓）</li>
+      <li>G↑ → Y↑・r↑　／　M↑ → Y↑・r↓</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Unit ごとのキーワード</h3>
+    <ul class="sum">
+      <li><b>U7</b> 基準改定（研究開発費→投資）・帰属家賃・自家消費・家事労働は入らない・株の値上がり益は入らない・地下経済・潜在GDPと完全雇用GDP・GDPギャップ・有効需要の原理</li>
+      <li><b>U8</b> 内生変数／外生変数・比較静学・短期（物価固定）／中期／長期</li>
+      <li><b>U9</b> 消費関数・APC／MPC・貯蓄・45度線・セイの法則・投資乗数</li>
+      <li><b>U10</b> 財政政策・デフレギャップ</li>
+      <li><b>U11</b> 国債（赤字財政）・均衡予算乗数1・定率税・ビルトイン・スタビライザー・累進課税</li>
+      <li><b>U12</b> IS曲線・貨幣と債券・ワルラス法則・貨幣の3機能・M3・マネタリーベース・貨幣乗数・信用創造</li>
+      <li><b>U13</b> 取引需要 kY・資産需要 L2(r)・流動性選好説・流動性の罠・LM曲線・IS-LM の数値例</li>
+    </ul>
+  </div>
+  <p class="note">出典: 講義クラスの Unit 7〜13 の資料、第8・9・11・12・13回の演習の解説、第2回小テストの概要〔確報 12/16〕。スライドの穴うめ（授業中に書き込む部分）は資料では空欄のため、Unit 7 の語句の一部は教科書の一般的な用語からの推測です。自分のノートと照らしてください。計算の答えは分数で計算し直して確かめています。</p>
+</section>
+
+<section id="t-calc" hidden>
+  <div class="tools"><button data-filter="all" class="on">全部</button><button data-filter="miss">まちがえたものだけ</button><button id="resetCalc">入れた答えを消す</button></div>
+  <div id="calcList"></div>
+</section>
+
+<section id="t-word" hidden>
+  <div class="tools"><button id="showAllW">全部の答えを見る</button><button id="hideAllW">隠す</button></div>
+  <div id="wordList"></div>
+</section>
+
+<section id="t-tf" hidden><div id="tfList"></div></section>
+
+<section id="t-rev" hidden>
+  <div class="warn">第1回の範囲（Unit 2〜6）からも出ます。三面等価・株価指数・実質GDP・為替。</div>
+  <div id="revList"></div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let ST = {}; try { ST = JSON.parse(localStorage.getItem("macroQ2") || "{}"); } catch (_) {}
+const save = () => { try { localStorage.setItem("macroQ2", JSON.stringify(ST)); } catch (_) {} renderScore(); };
+
+const PLAN = [
+ {st:3, t:"消費関数と乗数（Unit 9）", why:"乗数 1/(1−c) は、ほかの計算すべての土台。まずここ。", min:15, go:["calc","c2","c3"]},
+ {st:3, t:"国債・増税・減税・均衡予算乗数（Unit 11）", why:"第11回の演習そのものの類題。ΔY＝4ΔG−3ΔT の形を覚える。", min:20, go:["calc","c5","c6"]},
+ {st:3, t:"IS 関数をつくる（Unit 12）", why:"第12回の演習の類題。次の IS-LM に必要。", min:10, go:["calc","c7"]},
+ {st:3, t:"IS-LM の数値例（Unit 13）", why:"範囲に「基本的な数値例」と明記。連立方程式で Y* と r* を出す。G↑・M↑の向きも。", min:20, go:["calc","c8"]},
+ {st:2, t:"デフレギャップ（Unit 10）", why:"「ギャップ × 乗数 ＝ Yf−Y*」の取りちがえに注意。", min:10, go:["calc","c4"]},
+ {st:2, t:"貸出市場（Unit 8）", why:"第8回の演習の類題。r*＝8−0.2M の形にしてから代入。", min:10, go:["calc","c1"]},
+ {st:2, t:"貨幣乗数・応用（Unit 12・13）", why:"(cu＋1)/(cu＋γ) だけ覚えれば解ける。応用は乗数の逆算など。", min:10, go:["calc","c9","c10"]},
+ {st:2, t:"○×（全範囲）", why:"形式(1)。グラフの向き・税の効果・流動性の罠がよく問われる形。", min:15, go:["tf"]},
+ {st:2, t:"第1回の範囲の復習", why:"範囲に入っている。三面等価と実質GDPを1回ずつ。", min:20, go:["rev"]},
+ {st:1, t:"用語の空欄", why:"形式(2)。寝る前・当日の朝に見るのに向く。", min:15, go:["word"]},
+];
+const CALC = [
+ {id:"c1", u:"U8 第8回の類題", q:"貸出市場。借入需要 L＝−3r＋30、貸出供給 L＝2r−10＋M（L・M は兆円、r は％）。", parts:[
+   ["M＝10 のときの貸出金利 r*（％）", 6], ["そのときの貸出額 L*（兆円）", 12], ["M を 20 に増やすと、r* は何％下がる？", 2], ["そのとき L* は何兆円増える？", 6], ["（応用）r*＝1％ にするための M（兆円）", 35]],
+  sol:["均衡: −3r＋30＝2r−10＋M → 5r＝40−M → <b>r*＝8−0.2M</b>", "L*＝−3r*＋30＝<b>6＋0.6M</b>", "M＝10: r*＝6, L*＝12 ／ M＝20: r*＝4, L*＝18 → 2％下がり、6兆円増える", "r*＝1 → 需要の式から L＝27 → 27＝2×1−10＋M → M＝35", "L と r は<b>内生変数</b>、M は<b>外生変数</b>（比較静学）"]},
+ {id:"c2", u:"U9 第9回の類題", q:"消費関数 C＝0.6Y＋40（税なし、Yd＝Y）。", parts:[
+   ["Y＝400 のときの消費 C", 280], ["そのときの平均消費性向", 0.7], ["限界消費性向", 0.6], ["投資乗数", 2.5]],
+  sol:["C＝0.6×400＋40＝280", "APC＝C/Y＝280/400＝0.7", "MPC＝Y の係数＝0.6", "乗数＝1/(1−0.6)＝1/0.4＝2.5"]},
+ {id:"c3", u:"U9 45度線", q:"Z＝C＋I、C＝0.75Y＋50、I＝100、Q＝Z＝Y。", parts:[["均衡GDP Y*", 600], ["I が 20 増えると Y* はいくら増える？", 80]],
+  sol:["Y＝0.75Y＋150 → 0.25Y＝150 → Y*＝600", "乗数 1/(1−0.75)＝4 → 20×4＝80"]},
+ {id:"c4", u:"U10 デフレギャップ", q:"C＝0.8Y＋60、I＝100、G＝40、Q＝Z＝Y。完全雇用GDP Yf＝1050。", parts:[["均衡GDP Y*", 1000], ["デフレギャップ", 10], ["ギャップと同じだけ G を増やすと Y はいくら増える？", 50]],
+  sol:["Y＝0.8Y＋200 → 0.2Y＝200 → Y*＝1000", "Yf のときの需要 Z＝0.8×1050＋200＝1040 → ギャップ＝1050−1040＝10", "乗数 5 → 10×5＝50 → 1050 に届く", "<b>ギャップ（10）は Yf−Y*（50）より小さい</b>のがポイント"]},
+ {id:"c5", u:"U11 第11回の類題", q:"C＝0.75(Y−T)＋50、Z＝C＋I＋G（I は一定）、Q＝Z＝Y。", parts:[["G を 20 増やし、国債でまかなう → GDP の増加", 80], ["G を 20 増やし、同額を増税 → GDP の増加", 20], ["G は変えず、定額税を 20 減税 → GDP の増加", 60]],
+  sol:["Y について解くと Y＝4G−3T＋4(50＋I) → ΔY＝4ΔG−3ΔT", "国債: 4×20＝80（ふつうの乗数 1/(1−0.75)＝4）", "均衡予算: 4×20−3×20＝20（<b>均衡予算乗数＝1</b>）", "減税: −3×(−20)＝60（定額税の乗数 −c/(1−c)＝−3）", "授業の本番: c＝0.8 で G＋10 → 国債 50・均衡予算 10"]},
+ {id:"c6", u:"U11 定率税", q:"限界消費性向 c＝0.8。", parts:[["税がないときの政府支出乗数", 5], ["税率 t＝0.25 の定率税があるときの政府支出乗数", 2.5]],
+  sol:["税なし: 1/(1−0.8)＝5", "定率税: 1/(1−0.8×0.75)＝1/0.4＝2.5", "乗数が小さくなる → 景気の上下が小さくなる＝<b>ビルトイン・スタビライザー</b>"]},
+ {id:"c7", u:"U12 第12回の類題（IS 関数）", q:"Y＝C＋I＋G、C＝0.6Y＋40、I＝200−10r、G＝60。IS 関数を r＝a・Y＋b の形にする。", parts:[["a（Y の係数）", -0.04], ["b（切片）", 30]],
+  sol:["Y＝0.6Y＋40＋200−10r＋60 → 0.4Y＋10r＝300", "r＝−0.04Y＋30（<b>右下がり</b>）", "授業の本番: C＝0.5Y＋50、I＝150−5r、G＝100 → 0.5Y＋5r＝300、r＝−0.1Y＋60"]},
+ {id:"c8", u:"U13 IS-LM の数値例", q:"上の財市場（C＝0.6Y＋40、I＝200−10r、G＝60）に、貨幣市場 MD＝Y−50r、MS＝M（p＝1）を加える。", parts:[["M＝450 のときの Y*", 650], ["そのときの r*", 4], ["G を 90 に増やしたときの Y*", 700], ["そのときの r*", 5], ["（G＝60 のまま）M を 525 に増やしたときの r*", 3]],
+  sol:["IS: 0.4Y＋10r＝300 → 2.5倍して Y＋25r＝750", "LM: Y−50r＝450", "引き算: 75r＝300 → r*＝4、Y*＝650", "G＝90: Y＋25r＝825 → 75r＝375 → r*＝5、Y*＝700（IS が右へ → Y も r も上がる）", "M＝525: 75r＝225 → r*＝3、Y*＝675（LM が右へ → Y は上がり r は下がる）", "講義の例: C＝0.5Y＋30、I＝180−20r、G＝100、MD＝Y−40r、M＝460 → <b>Y*＝540、r*＝2</b>"]},
+ {id:"c9", u:"U12・13 貨幣乗数", q:"現金・預金比率 cu＝0.2、預金準備率 γ＝0.1。", parts:[["貨幣乗数", 4], ["マネタリーベースが 100 兆円のときの貨幣量（兆円）", 400]],
+  sol:["m＝(0.2＋1)/(0.2＋0.1)＝1.2/0.3＝4", "M＝4×100＝400兆円", "講義の例: γ＝0.04、cu＝0.2 → 1.2/0.24＝5", "演習（いまの日本）: cu＝0.07、γ＝0.25 → 1.07/0.32＝<b>3.34375</b>（割り切れる）"]},
+ {id:"c10", u:"応用", q:"いろいろ。", parts:[["投資乗数が 4 のとき、限界消費性向は？", 0.75], ["名目利子率 3％、インフレ率 −1％（デフレ）のときの実質利子率（％）", 4], ["C＝0.8(Y−T)＋40、I＝100、T＝50。GDP を 800 にするのに必要な G", 60]],
+  sol:["1/(1−c)＝4 → 1−c＝0.25 → c＝0.75", "実質＝名目−インフレ率＝3−(−1)＝4％（デフレだと実質利子率は名目より高い → 投資が減る）", "Y＝0.8(Y−50)＋40＋100＋G → 0.2Y＝100＋G → Y＝500＋5G → 800 なら G＝60"]},
+];
+const WORD = [
+ ["短期には、需要の大きさが生産量を決める。これを（　）の原理という。", "有効需要"],
+ ["「供給が需要をつくる」という古典派の考え方を（　）の法則という。", "セイ"],
+ ["少なくとも非自発的失業がない状態で実現する GDP を（　）GDP という。", "完全雇用"],
+ ["完全雇用 GDP と現在の GDP の差を（　）という。", "GDPギャップ"],
+ ["完全雇用 GDP と、そのときの不十分な需要との差を（　）と呼び、これを解消することが政策の目標となる。", "デフレ・ギャップ"],
+ ["モデルの解として決まる変数を（　）変数、外から与えられる変数を（　）変数という。", "内生 ／ 外生"],
+ ["外生変数の変化が均衡に与える影響を調べる分析を（　）という。", "比較静学"],
+ ["可処分所得が 1 単位増えたときの消費の増加分を（　）という。", "限界消費性向"],
+ ["比例所得税は、景気の（　）・スタビライザーの役割を果たす。", "ビルトイン"],
+ ["定率税と累進課税では、不況期に景気を安定させる効果が大きいのは（　）である。", "累進課税"],
+ ["政府支出を増税せずに国債でまかなうことを（　）財政という。", "赤字"],
+ ["財市場を均衡させる利子率と国民所得の組み合わせを表す曲線を（　）曲線という。", "IS"],
+ ["N 個の市場のうち N−1 個が均衡すれば残りも均衡する。これを（　）法則という。", "ワルラス"],
+ ["貨幣の 3 つの機能は、価値尺度・（　）手段・価値保蔵手段である。", "交換"],
+ ["貨幣とは、（　）通貨と（　）通貨を合計したものである。", "現金 ／ 預金"],
+ ["貨幣の量を制御して景気を調整するのは（　）銀行で、日本では日本銀行。", "中央"],
+ ["日本銀行が直接コントロールできるのは、現金通貨と準備預金の合計である（　）だけである。", "マネタリーベース（ハイパワードマネー）"],
+ ["日本で貨幣の中心的な指標とされるのは（　）である。", "M3"],
+ ["流動性の低い資産を持ってもらうには金利が必要だ、という考え方を（　）選好説という。", "流動性"],
+ ["所得に比例する貨幣需要を（　）需要、利子率に左右される貨幣需要を（　）需要という。", "取引 ／ 資産（投機的）"],
+ ["LM 曲線は原則として（　）の関係になる。", "右上がり"],
+ ["中央銀行が貨幣供給を増やすと、LM 曲線は（　）にシフトする。", "右方"],
+ ["貨幣需要に（　）が生じていると、LM 曲線は所得の小さい領域で水平になり、貨幣供給を増やしてもシフトしない。", "流動性の罠"],
+ ["2011 年の基準改定（公表は 2016 年）で、（　）費が経費ではなく投資（総固定資本形成）として扱われるようになった。", "研究開発"],
+ ["市場で取引されなくても GDP に入るもの: 持ち家の（　）家賃、農家の（　）消費、政府の公共サービス。", "帰属 ／ 自家"],
+];
+const TF = [
+ ["定額税を増税すると、消費関数の傾きが小さくなる。", false, "定額税は<b>切片</b>が c·T だけ下がる。傾きが変わるのは定率税。"],
+ ["定率税があると、政府支出乗数は小さくなる。", true, "1/(1−c(1−t)) ＜ 1/(1−c)。"],
+ ["デフレギャップは、完全雇用GDP と均衡GDP の差と同じ大きさである。", false, "ギャップ × 乗数 ＝ Yf − Y*。ギャップのほうが小さい。"],
+ ["限界消費性向が大きいほど、乗数は大きい。", true, "1/(1−c) は c が大きいほど大きい。"],
+ ["投資は実質利子率の増加関数である。", false, "<b>減少関数</b>（利子率が上がると投資は減る）。"],
+ ["政府支出を増やし、同額を増税すると、GDP は変わらない。", false, "均衡予算乗数は 1。GDP は G の増加分だけ増える。"],
+ ["株の値上がり益は GDP に含まれる。", false, "資産の増加で、生産ではない。"],
+ ["家事労働は GDP に含まれないが、家政婦サービスは含まれる。", true, ""],
+ ["持ち家の帰属家賃は GDP に含まれる。", true, "市場性がなくても入る例外。"],
+ ["短期では、物価は伸縮的と考える。", false, "短期は物価が<b>硬直的</b>（数量で調整）。"],
+ ["IS 曲線は右下がり、LM 曲線は右上がりである。", true, ""],
+ ["政府支出を増やすと、GDP も利子率も上がる。", true, "IS が右へシフト。"],
+ ["貨幣供給を増やすと、GDP も利子率も上がる。", false, "LM が右へシフト → GDP は上がり、利子率は<b>下がる</b>。"],
+ ["流動性の罠のもとでは、貨幣供給を増やせば利子率は下がる。", false, "LM が水平な部分ではシフトしない。"],
+ ["日本銀行は、貨幣量全体を直接コントロールできる。", false, "直接できるのはマネタリーベースだけ。"],
+ ["預金準備率が上がると、貨幣乗数は小さくなる。", true, "(cu＋1)/(cu＋γ) の分母が大きくなる。"],
+ ["累進課税は、定率税よりも、景気を安定させる効果が小さい。", false, "累進課税のほうが大きい。"],
+ ["比較静学とは、内生変数の変化が外生変数に与える影響を調べることである。", false, "逆。<b>外生</b>変数の変化が均衡（内生変数）に与える影響。"],
+];
+const REV = [
+ {id:"r1", u:"三面等価", q:"GNI 575、海外からの純要素所得 20、雇用者報酬 250、営業余剰 150、間接税 60、補助金 b、固定資本減耗 120、民間消費 300、民間総固定資本形成 c、在庫 5、政府支出 100、輸出 90、輸入 80。", parts:[["GDP", 555], ["補助金 b", 25], ["民間総固定資本形成 c", 140]],
+  sol:["GDP＝GNI−純要素所得＝575−20＝555", "分配面: 250＋150＋(60−b)＋120＝555 → b＝25", "支出面: 300＋c＋5＋100＋(90−80)＝555 → c＝140"]},
+ {id:"r2", u:"株価指数", q:"A: 100円→200円（100枚→110枚）、B: 400円→350円（10枚→8枚）、C: 1,000円→800円（6枚→4枚）。", parts:[["今の日経平均型（単純平均）", 450], ["TOPIX 型（前を 100 として）", 140]],
+  sol:["単純平均: 前 (100＋400＋1000)/3＝500 → 今 (200＋350＋800)/3＝450（下落）", "時価総額: 前 10,000＋4,000＋6,000＝20,000 → 今 22,000＋2,800＋3,200＝28,000 → 28,000/20,000×100＝140（上昇）"]},
+ {id:"r3", u:"実質GDP・デフレーター", q:"基準年: X 150個@400円、Y 200個@200円。今年: X 100個@300円、Y 150個@500円。", parts:[["今年の名目GDP", 105000], ["今年の実質GDP", 70000], ["GDPデフレーター", 150]],
+  sol:["名目＝100×300＋150×500＝105,000", "実質＝今年の数量×基準年の価格＝100×400＋150×200＝70,000", "デフレーター＝名目/実質×100＝150"]},
+ {id:"r4", u:"成長率", q:"名目GDP 200兆→220兆、デフレーター 80→100。", parts:[["名目成長率（％）", 10], ["実質成長率（％）", -12]],
+  sol:["名目: (220−200)/200＝10％", "実質: 200/0.8＝250 → 220/1.0＝220 → (220−250)/250＝−12％"]},
+ {id:"r5", u:"為替", q:"購買力平価・クロスレート。", parts:[["日本で 360 円、アメリカで 3 ドルの品。購買力平価の為替レート（1ドル＝何円）", 120], ["1ドル＝120円、1ポンド＝150円のとき、1ドル＝何ポンド", 0.8]],
+  sol:["360＝π×3 → π＝120", "120/150＝0.8 ポンド", "数字が大きくなる＝円安（減価）、小さくなる＝円高（増価）"]},
+];
+
+function partInput(id, i, p) {
+  const k = id + "_" + i, s = ST[k], v = s ? s.v : "", cls = s ? (s.ok ? "right" : "wrong") : "";
+  return `<div class="inrow"><label for="${k}">${esc(p[0])}</label><input id="${k}" inputmode="decimal" autocomplete="off" value="${esc(v)}" class="${cls}" data-k="${k}" data-a="${p[1]}"></div>`;
+}
+function calcCard(x) {
+  const miss = x.parts.some((p, i) => ST[x.id + "_" + i] && !ST[x.id + "_" + i].ok);
+  return `<div class="card" id="card-${x.id}" data-miss="${miss}"><span class="tag">${esc(x.u)}</span><div class="q" style="margin-top:6px">${esc(x.q)}</div>
+    ${x.parts.map((p, i) => partInput(x.id, i, p)).join("")}
+    <button class="check" data-check="${x.id}">答え合わせ</button><button class="reveal" data-rev="${x.id}">解き方を見る</button>
+    <div class="ans" id="a-${x.id}" hidden><ol class="steps">${x.sol.map(s => `<li>${s}</li>`).join("")}</ol><div class="note" style="margin-top:6px">答え: ${x.parts.map(p => `${esc(p[0])} → <b>${p[1]}</b>`).join("／")}</div></div></div>`;
+}
+const num = s => { s = String(s).normalize("NFKC").replace(/[,\s]/g, "").replace(/[−ー―‐]/g, "-"); if (/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)) { const [a, b] = s.split("/"); return a / b; } return s === "" ? NaN : Number(s); };
+function stepDone(p) {
+  if (p.go[0] === "calc") { let n = 0, ok = 0; p.go.slice(1).forEach(id => { const x = CALC.find(c => c.id === id); x.parts.forEach((q, i) => { n++; if ((ST[id + "_" + i] || {}).ok) ok++; }); }); return [ok, n]; }
+  if (p.go[0] === "tf") return [TF.filter((t, i) => ST["t" + i] && ST["t" + i].ok).length, TF.length];
+  if (p.go[0] === "word") return [WORD.filter((w, i) => ST["w" + i] === true).length, WORD.length];
+  let n = 0, ok = 0; REV.forEach(x => x.parts.forEach((q, i) => { n++; if ((ST[x.id + "_" + i] || {}).ok) ok++; })); return [ok, n];
+}
+function renderPlan() {
+  $("#planList").innerHTML = PLAN.map((p, i) => { const [ok, n] = stepDone(p), full = ok === n;
+    return `<div class="card step ${full ? "fin" : ""}"><div class="stephead"><span class="num">${full ? "✓" : i + 1}</span><span class="stars s${p.st}">${"★".repeat(p.st)}${"☆".repeat(3 - p.st)}</span><span class="min">約${p.min}分</span></div>
+      <h3>${esc(p.t)}</h3><div class="note" style="color:var(--fg);opacity:.8">${esc(p.why)}</div>
+      <div class="bar"><i style="width:${n ? ok / n * 100 : 0}%"></i></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="note">できた ${ok} / ${n}</span><button class="reveal" style="margin:0" data-go="${p.go.join(",")}">解く →</button></div></div>`; }).join("");
+}
+function goTab(t) { document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t)); document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== "t-" + t); if (t === "plan") renderPlan(); }
+function render() {
+  const f = document.querySelector("[data-filter].on").dataset.filter;
+  $("#calcList").innerHTML = CALC.map(calcCard).join("");
+  if (f === "miss") { const cs = document.querySelectorAll("#calcList .card"); cs.forEach(c => c.hidden = c.dataset.miss !== "true"); if (![...cs].some(c => !c.hidden)) $("#calcList").innerHTML = `<p class="note">まちがえた問題はありません。</p>`; }
+  $("#revList").innerHTML = REV.map(calcCard).join("");
+  $("#wordList").innerHTML = WORD.map((w, i) => {
+    const m = ST["w" + i];
+    return `<div class="card"><div class="q">${esc(w[0])}</div><button class="reveal" data-w="${i}">答え</button><div class="ans" id="aw${i}" hidden><b class="big">${esc(w[1])}</b>
+      <div class="mark"><button class="y ${m === true ? "on" : ""}" data-wm="${i}" data-v="1">書けた</button><button class="n ${m === false ? "on" : ""}" data-wm="${i}" data-v="0">書けなかった</button></div></div></div>`;
+  }).join("");
+  $("#tfList").innerHTML = TF.map((t, i) => {
+    const m = ST["t" + i];
+    return `<div class="card"><div class="q">${esc(t[0])}</div><div class="tf"><button data-tf="${i}" data-v="1" class="${m && m.pick === 1 ? (t[1] ? "right" : "wrong") : ""}">○</button><button data-tf="${i}" data-v="0" class="${m && m.pick === 0 ? (!t[1] ? "right" : "wrong") : ""}">×</button></div>
+      <div class="ans" id="at${i}" ${m ? "" : "hidden"}><b class="big">${t[1] ? "○" : "×"}</b> ${t[2]}</div></div>`;
+  }).join("");
+  renderScore(); renderPlan();
+}
+function renderScore() {
+  let ok = 0, all = 0;
+  [...CALC, ...REV].forEach(x => x.parts.forEach((p, i) => { all++; if ((ST[x.id + "_" + i] || {}).ok) ok++; }));
+  TF.forEach((t, i) => { all++; if (ST["t" + i] && ST["t" + i].ok) ok++; });
+  WORD.forEach((w, i) => { all++; if (ST["w" + i] === true) ok++; });
+  $("#score").innerHTML = `できた <b>${ok}</b> / ${all}`;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("button"); if (!t) return;
+  if (t.dataset.t) { goTab(t.dataset.t); window.scrollTo(0, 0); return; }
+  if (t.dataset.go) { const g = t.dataset.go.split(","); if (g[0] === "calc") { document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === "all")); render(); }
+    goTab(g[0]); const el = g[1] && document.getElementById("card-" + g[1]); if (el) { const y = el.getBoundingClientRect().top + scrollY - document.querySelector("header").offsetHeight - 8; window.scrollTo(0, y); } else window.scrollTo(0, 0); return; }
+  if (t.dataset.filter) { document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b === t)); render(); return; }
+  if (t.id === "resetCalc") { Object.keys(ST).forEach(k => { if (/^[cr]\d+_/.test(k)) delete ST[k]; }); save(); render(); return; }
+  if (t.dataset.check) {
+    t.closest(".card").querySelectorAll("input[data-k]").forEach(inp => {
+      if (inp.value.trim() === "") { delete ST[inp.dataset.k]; inp.className = ""; return; }
+      const v = num(inp.value), a = Number(inp.dataset.a), ok = !isNaN(v) && Math.abs(v - a) < 1e-6 * Math.max(1, Math.abs(a));
+      ST[inp.dataset.k] = {v: inp.value, ok}; inp.className = ok ? "right" : "wrong";
+    });
+    save(); return;
+  }
+  if (t.dataset.rev) { const a = $("#a-" + t.dataset.rev); a.hidden = !a.hidden; return; }
+  if (t.dataset.w != null) { const a = $("#aw" + t.dataset.w); a.hidden = !a.hidden; return; }
+  if (t.dataset.wm != null) { ST["w" + t.dataset.wm] = t.dataset.v === "1"; save(); t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === t)); return; }
+  if (t.dataset.tf != null) { const i = +t.dataset.tf, pick = +t.dataset.v, ok = (pick === 1) === TF[i][1]; ST["t" + i] = {pick, ok}; save();
+    t.parentElement.querySelectorAll("button").forEach(b => b.className = ""); t.className = ok ? "right" : "wrong"; $("#at" + i).hidden = false; return; }
+  if (t.id === "showAllW" || t.id === "hideAllW") { document.querySelectorAll("#wordList .ans").forEach(a => a.hidden = t.id === "hideAllW"); return; }
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches("input[data-k]")) ev.target.closest(".card").querySelector("[data-check]").click(); });
+render();
+</script>
+</body>
+</html>
